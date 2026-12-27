@@ -62,7 +62,6 @@ test('first forty prophetic quotations are complete and narrator uncertainty sta
 });
 
 test('every public post renders without truncation, balances quotes and carries a full-text reference', () => {
-  assert.equal(PUBLIC_POSTS.length, 360);
   for (const card of PUBLIC_POSTS) {
     assert.doesNotMatch(card.source.reference, /مقتطف|الدعاء من الحديث/u);
     assert.doesNotMatch(card.body, /…|\.\.\./u);
@@ -103,8 +102,9 @@ test('all 320 later primary narrations freshly retrieved agree with the independ
   const retained = readdirSync(new URL('./fixtures/', import.meta.url))
     .filter(name => /^public-posts-\d+-\d+-sources\.json$/u.test(name))
     .flatMap(name => JSON.parse(readFileSync(new URL('./fixtures/' + name, import.meta.url), 'utf8')));
-  assert.equal(fresh.length, PUBLIC_POSTS.length - 40);
-  for (const post of PUBLIC_POSTS.slice(40)) {
+  const auditedPosts = PUBLIC_POSTS.slice(40, 360);
+  assert.equal(fresh.length, auditedPosts.length);
+  for (const post of auditedPosts) {
     const current = fresh.find(s => s.url === post.source.url);
     const original = retained.find(s => s.url === post.source.url);
     assert.ok(current && original, 'Missing primary source: ' + post.id);

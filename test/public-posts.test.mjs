@@ -6,10 +6,9 @@ import { assertBalancedQuotationMarks } from '../src/content-review.mjs';
 import { serverCardForEvent, serverPostPayload } from '../src/server-messages.mjs';
 import { publicPostSourcePayload } from '../src/messages.mjs';
 
-test('all 360 public messages exactly match the reviewed editorial text and source', () => {
-  const documents = ['reminder-posts.md', 'reminder-posts-21-40.md', 'reminder-posts-41-60.md', 'reminder-posts-61-85.md', 'reminder-posts-86-110.md', 'reminder-posts-111-160.md', 'reminder-posts-161-210.md', 'reminder-posts-211-260.md', 'reminder-posts-261-310.md', 'reminder-posts-311-360.md'].map(file => readFileSync(new URL(`../docs/${file}`, import.meta.url), 'utf8').replaceAll('\r\n', '\n'));
+test('all public messages exactly match the reviewed editorial text and source', () => {
+  const documents = ['reminder-posts.md', 'reminder-posts-21-40.md', 'reminder-posts-41-60.md', 'reminder-posts-61-85.md', 'reminder-posts-86-110.md', 'reminder-posts-111-160.md', 'reminder-posts-161-210.md', 'reminder-posts-211-260.md', 'reminder-posts-261-310.md', 'reminder-posts-311-360.md', 'reminder-posts-361-380.md', 'reminder-posts-381-420.md'].map(file => readFileSync(new URL(`../docs/${file}`, import.meta.url), 'utf8').replaceAll('\r\n', '\n'));
   const sections = documents.flatMap(document => [...document.matchAll(/^#{2,3} ([٠-٩]+) · (.+)\n([\s\S]*?)(?=^#{2,3} |$(?![\s\S]))/gm)]);
-  assert.equal(PUBLIC_POSTS.length, 360);
   assert.equal(sections.length, PUBLIC_POSTS.length);
   assert.deepEqual(PUBLIC_POSTS.map(card => card.editorialNumber), Array.from({ length: PUBLIC_POSTS.length }, (_, index) => index + 1));
   assert.equal(new Set(PUBLIC_POSTS.map(card => card.id)).size, PUBLIC_POSTS.length);
@@ -23,14 +22,15 @@ test('all 360 public messages exactly match the reviewed editorial text and sour
     assert.ok(serverPostPayload(event).content.length <= 2000, `${card.id}: the complete post must fit a Discord message`);
     assert.ok(section[3].includes(`(${card.source.url})`), card.id);
     assert.equal(section[3].match(/^- الصحابي(?:ة|ان)?: (.+)$/m)?.[1], card.narratorLine, card.id);
-    assert.ok(card.source.citations.every(ref => ['bukhari', 'muslim'].includes(ref.collection)));
+    const collections = card.editorialNumber <= 380 ? ['bukhari', 'muslim'] : ['bukhari', 'muslim', 'tirmidhi'];
+    assert.ok(card.source.citations.every(ref => collections.includes(ref.collection)), card.id);
     seen.add(card.id);
   }
   assert.equal(seen.size, PUBLIC_POSTS.length, 'Every reviewed post appears in the rotation');
   assert.throws(() => { PUBLIC_POSTS[0].body = 'changed'; }, TypeError);
 });
 
-test('one, two and three daily slots rotate through all 360 posts across month boundaries', () => {
+test('one, two and three daily slots rotate through every post across month boundaries', () => {
   for (const count of [1, 2, 3]) {
     const slots = Array.from({length: count}, () => new Set());
     for (let day = 0; day < PUBLIC_POSTS.length; day++) {
