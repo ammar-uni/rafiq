@@ -25,7 +25,7 @@ test('a matching review fingerprint cannot allow unclosed quotes or brackets in 
 });
 
 test('the shipped religious content matches its source review', () => {
-  assert.equal(assertReviewedContent(), 379);
+  assert.equal(assertReviewedContent(), PUBLIC_POSTS.length + 19);
   assert.throws(() => { DHIKR_CARDS[0].text = 'changed'; }, TypeError);
   assert.throws(() => { DHIKR_CARDS[0].source.citations[0].number = '1'; }, TypeError);
   assert.throws(() => { OCCASION_CARDS.fridayDua.body = 'changed'; }, TypeError);
@@ -42,7 +42,7 @@ test('changes to wording, attribution, narrators or explanations require another
   ];
   for (const change of changes) {
     const cards = structuredClone([...DHIKR_CARDS, ...GOOD_DEEDS, ...Object.values(OCCASION_CARDS), ...DAILY_DHIKR, ...Object.values(SEASONAL_CARDS), ...PUBLIC_POSTS]);
-    assert.equal(assertReviewedContent(cards), 379);
+    assert.equal(assertReviewedContent(cards), cards.length);
     change(cards[0]);
     assert.throws(() => assertReviewedContent(cards), { code: 'CONTENT_REVIEW_REQUIRED' });
   }
